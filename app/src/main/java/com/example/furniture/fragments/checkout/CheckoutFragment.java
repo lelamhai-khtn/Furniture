@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.furniture.R;
 import com.example.furniture.activity.CheckoutScreen;
+import com.example.furniture.activity.OrderStatus;
 import com.example.furniture.activity.SepayScreen;
 import com.example.furniture.adapters.OrderSummaryAdapter;
 import com.example.furniture.api.ApiClient;
@@ -194,6 +195,15 @@ public class CheckoutFragment extends Fragment {
                         intent.putExtra("bank", res.getPayment().getBank());
                         intent.putExtra("accountNumber", res.getPayment().getAccountNumber());
                         intent.putExtra("transferContent", res.getPayment().getTransferContent());
+                        startActivity(intent);
+                        requireActivity().finish();
+                    } else {
+                        Intent intent = new Intent(requireContext(), OrderStatus.class);
+                        intent.putExtra("orderId", res.getOrderId());
+                        intent.putExtra("totalAmount", res.getTotalAmount());
+                        intent.putExtra("orderStatus", res.getOrderStatus());
+                        intent.putExtra("shippingAddress", res.getShippingAddress());
+                        intent.putExtra("createdAt", res.getCreatedAt());
                         startActivity(intent);
                         requireActivity().finish();
                     }

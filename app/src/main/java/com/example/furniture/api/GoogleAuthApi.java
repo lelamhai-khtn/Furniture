@@ -1,6 +1,12 @@
 package com.example.furniture.api;
 
 import com.example.furniture.models.AuthResponse;
+import com.example.furniture.models.ForgotPasswordRequest;
+import com.example.furniture.models.ForgotPasswordResponse;
+import com.example.furniture.models.ResetPasswordRequest;
+import com.example.furniture.models.ResetPasswordResponse;
+import com.example.furniture.models.VerifyOtpRequest;
+import com.example.furniture.models.VerifyOtpResponse;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -19,6 +25,18 @@ public interface GoogleAuthApi {
     @Headers("Content-Type: application/json")
     @POST(ApiClient.AUTH_REGISTER_ENDPOINT)
     Call<AuthResponse> register(@Body RegisterRequest request);
+
+    @Headers("Content-Type: application/json")
+    @POST(ApiClient.AUTH_FORGOT_PASSWORD_ENDPOINT)
+    Call<ForgotPasswordResponse> forgotPassword(@Body ForgotPasswordRequest request);
+
+    @Headers("Content-Type: application/json")
+    @POST(ApiClient.AUTH_VERIFY_OTP_ENDPOINT)
+    Call<VerifyOtpResponse> verifyOtp(@Body VerifyOtpRequest request);
+
+    @Headers("Content-Type: application/json")
+    @POST(ApiClient.AUTH_RESET_PASSWORD_ENDPOINT)
+    Call<ResetPasswordResponse> resetPassword(@Body ResetPasswordRequest request);
 
     class GoogleLoginRequest {
         private final String idToken;
