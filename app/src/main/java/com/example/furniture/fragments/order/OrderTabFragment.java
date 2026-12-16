@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.furniture.R;
 import com.example.furniture.activity.OrderStatus;
+import com.example.furniture.activity.TrackOrderScreen;
 import com.example.furniture.adapters.OrderAdapter;
 import com.example.furniture.api.ApiClient;
 import com.example.furniture.models.ActiveOrderModel;
@@ -71,11 +72,17 @@ public class OrderTabFragment extends Fragment {
 
         rvOrders.setLayoutManager(new LinearLayoutManager(getContext()));
         orderAdapter = new OrderAdapter(orderList, isOrdersTab, order -> {
-            Intent intent = new Intent(requireContext(), OrderStatus.class);
-            intent.putExtra("orderId", order.getOrderId());
-            intent.putExtra("totalAmount", order.getTotalAmount());
-            intent.putExtra("createdAt", order.getCreatedAt());
-            startActivity(intent);
+            if (isOrdersTab) {
+                Intent intent = new Intent(requireContext(), TrackOrderScreen.class);
+                intent.putExtra("orderId", order.getOrderId());
+                startActivity(intent);
+            } else {
+                Intent intent = new Intent(requireContext(), OrderStatus.class);
+                intent.putExtra("orderId", order.getOrderId());
+                intent.putExtra("totalAmount", order.getTotalAmount());
+                intent.putExtra("createdAt", order.getCreatedAt());
+                startActivity(intent);
+            }
         }, (order, position) -> {
             // Handle cancel order confirmation popup
             if (position >= 0 && position < orderList.size()) {

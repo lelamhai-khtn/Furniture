@@ -1,16 +1,11 @@
 package com.example.furniture.activity;
 
+import android.content.Intent;
 import android.graphics.Color;
-import android.location.Address;
-import android.location.Geocoder;
-import android.location.Location;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
-import android.widget.Button;
-import android.widget.EditText;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -43,10 +38,6 @@ import java.util.concurrent.Executors;
 public class TrackOrderScreen extends BaseActivity implements OnMapReadyCallback {
 
     private GoogleMap mMap;
-    private EditText etLocationA;
-    private EditText etLocationB;
-    private Button btnFindRoute;
-    private TextView tvRouteInfo;
     private final ExecutorService executorService = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -57,22 +48,18 @@ public class TrackOrderScreen extends BaseActivity implements OnMapReadyCallback
 
     @Override
     protected void init() {
-        etLocationA = findViewById(R.id.et_location_a);
-        etLocationB = findViewById(R.id.et_location_b);
-        btnFindRoute = findViewById(R.id.btn_find_route);
-        tvRouteInfo = findViewById(R.id.tv_route_info);
-
-        // Pre-fill default demo values for user convenience
-        if (etLocationA != null && etLocationA.getText().toString().isEmpty()) {
-            etLocationA.setText("10.848054, 106.786647");
-        }
-        if (etLocationB != null && etLocationB.getText().toString().isEmpty()) {
-            etLocationB.setText("10.776530, 106.700980");
-        }
-
         View btnBack = findViewById(R.id.btn_back);
         if (btnBack != null) {
             btnBack.setOnClickListener(v -> finish());
+        }
+
+        View btnHomeIcon = findViewById(R.id.btn_home_icon);
+        if (btnHomeIcon != null) {
+            btnHomeIcon.setOnClickListener(v -> {
+                Intent intent = new Intent(this, MainScreen.class);
+                startActivity(intent);
+                finish();
+            });
         }
 
         SupportMapFragment mapFragment = (SupportMapFragment) getSupportFragmentManager()
@@ -80,17 +67,13 @@ public class TrackOrderScreen extends BaseActivity implements OnMapReadyCallback
         if (mapFragment != null) {
             mapFragment.getMapAsync(this);
         }
-
-        if (btnFindRoute != null) {
-            btnFindRoute.setOnClickListener(v -> findRoute());
-        }
     }
 
     @Override
     protected void setTitle() {
         TextView tvTitle = findViewById(R.id.tv_title_header);
         if (tvTitle != null) {
-            tvTitle.setText("Chỉ đường đơn hàng");
+            tvTitle.setText("Track Order");
         }
     }
 
@@ -104,60 +87,35 @@ public class TrackOrderScreen extends BaseActivity implements OnMapReadyCallback
         mMap = googleMap;
         mMap.getUiSettings().setZoomControlsEnabled(true);
 
-        // Initial default location: Ho Chi Minh City
-        LatLng defaultLocation = new LatLng(10.8231, 106.6297);
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultLocation, 12f));
+        // Initial default location: Ho Chi Minh City & Store
+        LatLng defaultStore = new LatLng(10.848054, 106.786647);
+        LatLng defaultCustomer = new LatLng(10.776530, 106.700980);
 
-        // Auto find route if default locations pre-filled
-        findRoute();
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(defaultStore, 13f));
+
+        // Draw demo route on map
+        drawRoute(defaultStore, defaultCustomer);
     }
 
-    private void findRoute() {
+    private void drawRoute(LatLng latLngA, LatLng latLngB) {
         if (mMap == null) return;
 
-        String locAStr = etLocationA.getText().toString().trim();
-        String locBStr = etLocationB.getText().toString().trim();
-
-        if (locAStr.isEmpty() || locBStr.isEmpty()) {
-            Toast.makeText(this, "Vui lòng nhập đầy đủ địa điểm A và địa điểm B!", Toast.LENGTH_SHORT).show();
-            return;
-        }
-
-        btnFindRoute.setEnabled(false);
-        btnFindRoute.setText("Đang tìm đường...");
-
         executorService.execute(() -> {
-            LatLng latLngA = parseOrGeocodeLocation(locAStr);
-            LatLng latLngB = parseOrGeocodeLocation(locBStr);
-
-            if (latLngA == null || latLngB == null) {
-                mainHandler.post(() -> {
-                    btnFindRoute.setEnabled(true);
-                    btnFindRoute.setText("Chỉ đường");
-                    Toast.makeText(TrackOrderScreen.this, "Không tìm thấy tọa độ địa điểm đã nhập. Vui lòng thử lại!", Toast.LENGTH_LONG).show();
-                });
-                return;
-            }
-
-            // Fetch real road routing (Google Routes API v2 primary, OSRM secondary)
             RouteResult routeResult = fetchRoute(latLngA, latLngB);
 
             mainHandler.post(() -> {
-                btnFindRoute.setEnabled(true);
-                btnFindRoute.setText("Chỉ đường");
-
                 mMap.clear();
 
-                // Add Marker A
+                // Add Marker A (Store)
                 mMap.addMarker(new MarkerOptions()
                         .position(latLngA)
-                        .title("Điểm A: " + locAStr)
+                        .title("Store Location")
                         .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_GREEN)));
 
-                // Add Marker B
+                // Add Marker B (Customer)
                 mMap.addMarker(new MarkerOptions()
                         .position(latLngB)
-                        .title("Điểm B: " + locBStr)
+                        .title("Destination")
                         .icon(BitmapDescriptorFactory.defaultMarker(BitmapDescriptorFactory.HUE_RED)));
 
                 List<LatLng> polylinePoints = routeResult != null ? routeResult.points : new ArrayList<>();
@@ -170,24 +128,10 @@ public class TrackOrderScreen extends BaseActivity implements OnMapReadyCallback
                 PolylineOptions lineOptions = new PolylineOptions()
                         .addAll(polylinePoints)
                         .width(14f)
-                        .color(Color.parseColor("#1A73E8"))
+                        .color(Color.parseColor("#316e6e"))
                         .geodesic(true);
 
                 mMap.addPolyline(lineOptions);
-
-                // Show route info
-                if (tvRouteInfo != null) {
-                    tvRouteInfo.setVisibility(View.VISIBLE);
-                    if (routeResult != null && routeResult.distanceKm > 0) {
-                        tvRouteInfo.setText(String.format(Locale.getDefault(), "Khoảng cách đường đi: %.2f km | Dự kiến: %d phút",
-                                routeResult.distanceKm, routeResult.durationMin));
-                    } else {
-                        float[] results = new float[1];
-                        Location.distanceBetween(latLngA.latitude, latLngA.longitude, latLngB.latitude, latLngB.longitude, results);
-                        float distanceKm = results[0] / 1000f;
-                        tvRouteInfo.setText(String.format(Locale.getDefault(), "Khoảng cách thẳng: %.2f km", distanceKm));
-                    }
-                }
 
                 // Zoom map camera to fit both points A and B with padding
                 LatLngBounds.Builder builder = new LatLngBounds.Builder();
@@ -198,31 +142,6 @@ public class TrackOrderScreen extends BaseActivity implements OnMapReadyCallback
                 mMap.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 150));
             });
         });
-    }
-
-    private LatLng parseOrGeocodeLocation(String locStr) {
-        if (locStr.contains(",")) {
-            try {
-                String[] parts = locStr.split(",");
-                if (parts.length == 2) {
-                    double lat = Double.parseDouble(parts[0].trim());
-                    double lng = Double.parseDouble(parts[1].trim());
-                    return new LatLng(lat, lng);
-                }
-            } catch (Exception ignored) {
-            }
-        }
-
-        try {
-            Geocoder geocoder = new Geocoder(this, Locale.getDefault());
-            List<Address> addresses = geocoder.getFromLocationName(locStr, 1);
-            if (addresses != null && !addresses.isEmpty()) {
-                Address address = addresses.get(0);
-                return new LatLng(address.getLatitude(), address.getLongitude());
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
     }
 
     private RouteResult fetchRoute(LatLng start, LatLng end) {
