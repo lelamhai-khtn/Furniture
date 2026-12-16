@@ -17,10 +17,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.furniture.R;
 import com.example.furniture.activity.OrderStatus;
 import com.example.furniture.adapters.OrderAdapter;
+import com.example.furniture.api.ApiClient;
+import com.example.furniture.models.ActiveOrderModel;
+import com.example.furniture.models.ActiveOrdersResponse;
 import com.example.furniture.models.OrderModel;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class OrderTabFragment extends Fragment {
     private static final String ARG_STATUS = "order_status";
@@ -84,17 +91,50 @@ public class OrderTabFragment extends Fragment {
     private void loadOrders() {
         orderList.clear();
         if ("Shipping".equals(statusTab)) {
-            orderList.add(new OrderModel(1001, "Shipping", 1250.00, "15/12/2026", "Luxury Sofa x1, Wooden Coffee Table x1"));
-            orderList.add(new OrderModel(1002, "Shipping", 450.50, "14/12/2026", "Modern Nightstand x2"));
-        } else if ("Completed".equals(statusTab)) {
-            orderList.add(new OrderModel(982, "Completed", 3200.00, "10/12/2026", "Master Bed x1"));
-            orderList.add(new OrderModel(975, "Completed", 890.00, "05/12/2026", "Mini Wardrobe x1"));
-        } else if ("Cancelled".equals(statusTab)) {
-            orderList.add(new OrderModel(950, "Cancelled", 210.00, "01/12/2026", "Relax Lounge Chair x1"));
-        }
+            ApiClient.getOrderApi().getActiveOrders().enqueue(new Callback<ActiveOrdersResponse>() {
+                @Override
+                public void onResponse(@NonNull Call<ActiveOrdersResponse> call, @NonNull Response<ActiveOrdersResponse> response) {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (response.isSuccessful() && response.body() != null) {
+                        ActiveOrdersResponse res = response.body();
+                        if (res.getOrders() != null) {
+                            for (ActiveOrderModel order : res.getOrders()) {
+                                if (order != null) {
+                                    orderList.add(order.toOrderModel());
+                                }
+                            }
+                        }
+                    }
+                    checkEmptyState();
+                    if (orderAdapter != null) {
+                        orderAdapter.notifyDataSetChanged();
+                    }
+                }
 
-        checkEmptyState();
-        orderAdapter.notifyDataSetChanged();
+                @Override
+                public void onFailure(@NonNull Call<ActiveOrdersResponse> call, @NonNull Throwable t) {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    Toast.makeText(getContext(), "Không thể tải danh sách đơn hàng", Toast.LENGTH_SHORT).show();
+                    checkEmptyState();
+                    if (orderAdapter != null) {
+                        orderAdapter.notifyDataSetChanged();
+                    }
+                }
+            });
+        } else if ("Completed".equals(statusTab)) {
+            orderList.add(new OrderModel(982, "Completed", 3200.00, "10/12/2026", "Master Bed x1", "2026-12-12", "Buổi sáng (08:00 – 12:00)"));
+            orderList.add(new OrderModel(975, "Completed", 890.00, "05/12/2026", "Mini Wardrobe x1", "2026-12-07", "Buổi chiều (14:00 – 17:00)"));
+            checkEmptyState();
+            orderAdapter.notifyDataSetChanged();
+        } else if ("Cancelled".equals(statusTab)) {
+            orderList.add(new OrderModel(950, "Cancelled", 210.00, "01/12/2026", "Relax Lounge Chair x1", "2026-12-03", "Buổi tối (18:00 – 21:00)"));
+            checkEmptyState();
+            orderAdapter.notifyDataSetChanged();
+        }
     }
 
     private void checkEmptyState() {

@@ -53,7 +53,15 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         if (order == null) return;
 
         holder.tvOrderId.setText("#ORD-" + order.getOrderId());
-        holder.tvOrderDate.setText("Order Date: " + (order.getCreatedAt() != null ? order.getCreatedAt() : "15/12/2026"));
+        
+        String deliveryDate = order.getDeliveryDate() != null ? order.getDeliveryDate() : "";
+        String deliveryTimeSlot = order.getDeliveryTimeSlot() != null ? order.getDeliveryTimeSlot() : "";
+        String deliveryInfo = "Expected Delivery: " + deliveryDate;
+        if (!deliveryTimeSlot.isEmpty()) {
+            deliveryInfo += " (" + deliveryTimeSlot + ")";
+        }
+        holder.tvOrderDate.setText(deliveryInfo);
+
         holder.tvOrderItems.setText(order.getProductSummary() != null ? order.getProductSummary() : "Premium Furniture Product");
         holder.tvOrderTotal.setText(String.format(Locale.US, "$%,.2f", order.getTotalAmount()));
 

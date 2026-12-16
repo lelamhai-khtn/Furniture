@@ -18,12 +18,20 @@ public class OrderModel {
     @SerializedName(value = "productSummary", alternate = {"summary", "title", "productName"})
     private String productSummary;
 
-    public OrderModel(int orderId, String orderStatus, double totalAmount, String createdAt, String productSummary) {
+    @SerializedName("deliveryDate")
+    private String deliveryDate;
+
+    @SerializedName("deliveryTimeSlot")
+    private String deliveryTimeSlot;
+
+    public OrderModel(int orderId, String orderStatus, double totalAmount, String createdAt, String productSummary, String deliveryDate, String deliveryTimeSlot) {
         this.orderId = orderId;
         this.orderStatus = orderStatus;
         this.totalAmount = totalAmount;
         this.createdAt = createdAt;
         this.productSummary = productSummary;
+        this.deliveryDate = deliveryDate;
+        this.deliveryTimeSlot = deliveryTimeSlot;
     }
 
     public int getOrderId() {
@@ -44,5 +52,13 @@ public class OrderModel {
 
     public String getProductSummary() {
         return productSummary;
+    }
+
+    public String getDeliveryDate() {
+        return deliveryDate;
+    }
+
+    public String getDeliveryTimeSlot() {
+        return deliveryTimeSlot;
     }
 }
