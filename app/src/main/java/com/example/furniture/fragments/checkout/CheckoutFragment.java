@@ -40,6 +40,8 @@ import retrofit2.Response;
 public class CheckoutFragment extends Fragment {
     private TextView tvAddress;
     private TextView tvPhone;
+    private TextView tvDeliveryDate;
+    private TextView tvDeliveryTimeSlot;
     private RecyclerView rvOrderSummary;
     private RadioButton rbSepay;
     private RadioButton rbCod;
@@ -71,6 +73,8 @@ public class CheckoutFragment extends Fragment {
 
         tvAddress = view.findViewById(R.id.tv_address);
         tvPhone = view.findViewById(R.id.tv_phone);
+        tvDeliveryDate = view.findViewById(R.id.tv_delivery_date);
+        tvDeliveryTimeSlot = view.findViewById(R.id.tv_delivery_timeslot);
         rvOrderSummary = view.findViewById(R.id.rv_order_summary);
         rbSepay = view.findViewById(R.id.rb_sepay);
         rbCod = view.findViewById(R.id.rb_cod);
@@ -104,10 +108,28 @@ public class CheckoutFragment extends Fragment {
             if (tvAddress != null && address != null && !address.trim().isEmpty()) {
                 tvAddress.setText(address);
             }
+
+            String deliveryDate = activity.getDeliveryDate();
+            if (deliveryDate == null || deliveryDate.trim().isEmpty()) {
+                deliveryDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+                activity.setDeliveryDate(deliveryDate);
+            }
+            if (tvDeliveryDate != null) {
+                tvDeliveryDate.setText(deliveryDate);
+            }
+
+            String deliveryTimeSlot = activity.getDeliveryTimeSlot();
+            if (deliveryTimeSlot == null || deliveryTimeSlot.trim().isEmpty()) {
+                deliveryTimeSlot = "Buổi chiều (14:00 – 17:00)";
+                activity.setDeliveryTimeSlot(deliveryTimeSlot);
+            }
+            if (tvDeliveryTimeSlot != null) {
+                tvDeliveryTimeSlot.setText(deliveryTimeSlot);
+            }
         }
 
         setupPaymentSelection();
-        setupRecyclerView();
+        setupRecyclerViews();
         loadCartFromApi();
 
         if (layoutPlaceOrder != null) {
@@ -128,19 +150,48 @@ public class CheckoutFragment extends Fragment {
             }
         }
 
+        String receiverFullName = "";
+        String receiverPhone = "";
+        String receiverGender = "";
         String shippingAddress = "";
+        String deliveryDate = "";
+        String deliveryTimeSlot = "";
+
         if (getActivity() instanceof CheckoutScreen) {
             CheckoutScreen activity = (CheckoutScreen) getActivity();
+            receiverFullName = activity.getReceiverFullName();
+            receiverPhone = activity.getReceiverPhone();
+            receiverGender = activity.getReceiverGender();
             shippingAddress = activity.getReceiverAddress();
             if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
                 shippingAddress = activity.getSelectedAddress();
             }
+            deliveryDate = activity.getDeliveryDate();
+            deliveryTimeSlot = activity.getDeliveryTimeSlot();
+
+            if ((receiverFullName == null || receiverFullName.trim().isEmpty()) && activity.getUserProfile() != null) {
+                receiverFullName = activity.getUserProfile().getFullName();
+            }
+            if ((receiverPhone == null || receiverPhone.trim().isEmpty()) && activity.getUserProfile() != null) {
+                receiverPhone = activity.getUserProfile().getPhone();
+            }
+            if ((receiverGender == null || receiverGender.trim().isEmpty()) && activity.getUserProfile() != null) {
+                receiverGender = activity.getUserProfile().getGender();
+            }
         }
+
         if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
             shippingAddress = tvAddress != null ? tvAddress.getText().toString().trim() : "";
         }
         if (shippingAddress == null || shippingAddress.trim().isEmpty()) {
             shippingAddress = "97 Man Thiện, Phường Hiệp Phú, Thành phố Thủ Đức, TP. Hồ Chí Minh";
+        }
+
+        if (deliveryDate == null || deliveryDate.trim().isEmpty()) {
+            deliveryDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        }
+        if (deliveryTimeSlot == null || deliveryTimeSlot.trim().isEmpty()) {
+            deliveryTimeSlot = "Buổi chiều (14:00 – 17:00)";
         }
 
         String paymentGateway = "COD";
@@ -150,10 +201,16 @@ public class CheckoutFragment extends Fragment {
             paymentGateway = "COD";
         }
 
-        String deliveryDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-        String deliveryTimeSlot = "Buổi chiều (14:00 - 17:00)";
-
-        CreateOrderRequest request = new CreateOrderRequest(cartIds, shippingAddress, paymentGateway, deliveryDate, deliveryTimeSlot);
+        CreateOrderRequest request = new CreateOrderRequest(
+                cartIds,
+                shippingAddress,
+                paymentGateway,
+                deliveryDate,
+                deliveryTimeSlot,
+                receiverFullName,
+                receiverPhone,
+                receiverGender
+        );
 
         if (layoutPlaceOrder != null) {
             layoutPlaceOrder.setEnabled(false);
@@ -245,7 +302,7 @@ public class CheckoutFragment extends Fragment {
         if (layoutCod != null) layoutCod.setOnClickListener(selectCod);
     }
 
-    private void setupRecyclerView() {
+    private void setupRecyclerViews() {
         if (rvOrderSummary != null) {
             rvOrderSummary.setLayoutManager(new LinearLayoutManager(getContext()));
             orderSummaryAdapter = new OrderSummaryAdapter(cartItemsList);

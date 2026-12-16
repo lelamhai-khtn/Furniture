@@ -18,7 +18,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="center"
-        android:padding="16dp">
+        android:padding="12dp">
 
         <TextView
             android:id="@+id/tv_step_address"
@@ -27,17 +27,18 @@
             android:layout_height="wrap_content"
             android:text="Address"
             android:textColor="@color/Primary100"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/divider_address_receiver"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:text="━"
             android:textColor="@color/Neutral60"
-            android:textStyle="normal" />
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tv_step_receiver"
@@ -46,17 +47,38 @@
             android:layout_height="wrap_content"
             android:text="Receiver"
             android:textColor="@color/Neutral60"
-            android:textStyle="normal" />
+            android:textStyle="normal"
+            android:textSize="12sp" />
 
         <TextView
-            android:id="@+id/divider_receiver_checkout"
+            android:id="@+id/divider_receiver_delivery"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
             android:text="━"
             android:textColor="@color/Neutral60"
-            android:textStyle="normal" />
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tv_step_delivery"
+            style="@style/Systems.Name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Delivery"
+            android:textColor="@color/Neutral60"
+            android:textStyle="normal"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/divider_delivery_checkout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:text="━"
+            android:textColor="@color/Neutral60"
+            android:textSize="12sp" />
 
         <TextView
             android:id="@+id/tv_step_checkout"
@@ -65,7 +87,8 @@
             android:layout_height="wrap_content"
             android:text="Checkout"
             android:textColor="@color/Neutral60"
-            android:textStyle="normal" />
+            android:textStyle="normal"
+            android:textSize="12sp" />
     </LinearLayout>
 
     <FrameLayout
