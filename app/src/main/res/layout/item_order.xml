@@ -57,7 +57,7 @@
                 android:paddingTop="6dp"
                 android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
-                android:text="Cancel Order"
+                android:text="Cancel"
                 android:textColor="@color/Red"
                 android:textSize="12sp"
                 android:visibility="gone" />
@@ -89,24 +89,41 @@
             android:gravity="center_vertical"
             android:layout_marginBottom="12dp"
             android:background="@drawable/bg_notification_icon"
-            android:padding="10dp">
+            android:padding="12dp">
 
             <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_marginEnd="8dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="10dp"
                 android:src="@drawable/icon_watch_24"
                 app:tint="@color/Primary100"
                 android:contentDescription="Delivery Time" />
 
-            <TextView
-                android:id="@+id/tv_order_date"
-                style="@style/Systems.Description"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Expected Delivery: 2026-12-30 (Buổi sáng)"
-                android:textColor="@color/Neutral90"
-                android:textSize="12sp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_delivery_date"
+                    style="@style/Systems.Description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="2dp"
+                    android:text="Delivery Date: 2026-12-29"
+                    android:textColor="@color/Neutral90"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tv_delivery_timeslot"
+                    style="@style/Systems.Description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Time Slot: Buổi chiều (14:00 – 17:00)"
+                    android:textColor="@color/Neutral70"
+                    android:textSize="11sp" />
+            </LinearLayout>
         </LinearLayout>
 
         <View

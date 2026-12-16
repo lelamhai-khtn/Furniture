@@ -18,13 +18,13 @@ public class OrderPagerAdapter extends FragmentStateAdapter {
     public Fragment createFragment(int position) {
         switch (position) {
             case 0:
-                return OrderTabFragment.newInstance("Shipping");
+                return OrderTabFragment.newInstance("Orders");
             case 1:
                 return OrderTabFragment.newInstance("Completed");
             case 2:
                 return OrderTabFragment.newInstance("Cancelled");
             default:
-                return OrderTabFragment.newInstance("Shipping");
+                return OrderTabFragment.newInstance("Orders");
         }
     }
 

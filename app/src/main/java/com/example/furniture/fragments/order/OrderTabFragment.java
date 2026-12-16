@@ -49,7 +49,7 @@ public class OrderTabFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (getArguments() != null) {
-            statusTab = getArguments().getString(ARG_STATUS, "Shipping");
+            statusTab = getArguments().getString(ARG_STATUS, "Orders");
         }
     }
 
@@ -65,10 +65,10 @@ public class OrderTabFragment extends Fragment {
         rvOrders = view.findViewById(R.id.rv_orders);
         tvEmpty = view.findViewById(R.id.tv_empty);
 
-        boolean isShippingTab = "Shipping".equals(statusTab);
+        boolean isOrdersTab = "Orders".equals(statusTab);
 
         rvOrders.setLayoutManager(new LinearLayoutManager(getContext()));
-        orderAdapter = new OrderAdapter(orderList, isShippingTab, order -> {
+        orderAdapter = new OrderAdapter(orderList, isOrdersTab, order -> {
             Intent intent = new Intent(requireContext(), OrderStatus.class);
             intent.putExtra("orderId", order.getOrderId());
             intent.putExtra("totalAmount", order.getTotalAmount());
@@ -90,7 +90,7 @@ public class OrderTabFragment extends Fragment {
 
     private void loadOrders() {
         orderList.clear();
-        if ("Shipping".equals(statusTab)) {
+        if ("Orders".equals(statusTab)) {
             ApiClient.getOrderApi().getActiveOrders().enqueue(new Callback<ActiveOrdersResponse>() {
                 @Override
                 public void onResponse(@NonNull Call<ActiveOrdersResponse> call, @NonNull Response<ActiveOrdersResponse> response) {

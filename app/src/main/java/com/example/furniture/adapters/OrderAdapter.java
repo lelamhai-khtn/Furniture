@@ -56,11 +56,14 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         
         String deliveryDate = order.getDeliveryDate() != null ? order.getDeliveryDate() : "";
         String deliveryTimeSlot = order.getDeliveryTimeSlot() != null ? order.getDeliveryTimeSlot() : "";
-        String deliveryInfo = "Expected Delivery: " + deliveryDate;
-        if (!deliveryTimeSlot.isEmpty()) {
-            deliveryInfo += " (" + deliveryTimeSlot + ")";
+
+        if (holder.tvDeliveryDate != null) {
+            holder.tvDeliveryDate.setText("Delivery Date: " + deliveryDate);
         }
-        holder.tvOrderDate.setText(deliveryInfo);
+        if (holder.tvDeliveryTimeSlot != null) {
+            holder.tvDeliveryTimeSlot.setText("Time Slot: " + deliveryTimeSlot);
+            holder.tvDeliveryTimeSlot.setVisibility(deliveryTimeSlot.isEmpty() ? View.GONE : View.VISIBLE);
+        }
 
         holder.tvOrderItems.setText(order.getProductSummary() != null ? order.getProductSummary() : "Premium Furniture Product");
         holder.tvOrderTotal.setText(String.format(Locale.US, "$%,.2f", order.getTotalAmount()));
@@ -73,16 +76,18 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                     cancelListener.onCancelClick(order, holder.getAbsoluteAdapterPosition());
                 }
             });
+            holder.itemView.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onOrderClick(order);
+                }
+            });
+            holder.itemView.setClickable(true);
         } else {
             holder.tvOrderStatus.setVisibility(View.GONE);
             holder.btnCancelOrder.setVisibility(View.GONE);
+            holder.itemView.setOnClickListener(null);
+            holder.itemView.setClickable(false);
         }
-
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onOrderClick(order);
-            }
-        });
     }
 
     @Override
@@ -94,7 +99,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
         TextView tvOrderId;
         TextView tvOrderStatus;
         TextView btnCancelOrder;
-        TextView tvOrderDate;
+        TextView tvDeliveryDate;
+        TextView tvDeliveryTimeSlot;
         TextView tvOrderItems;
         TextView tvOrderTotal;
 
@@ -103,7 +109,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
             tvOrderId = itemView.findViewById(R.id.tv_order_id);
             tvOrderStatus = itemView.findViewById(R.id.tv_order_status);
             btnCancelOrder = itemView.findViewById(R.id.btn_cancel_order);
-            tvOrderDate = itemView.findViewById(R.id.tv_order_date);
+            tvDeliveryDate = itemView.findViewById(R.id.tv_delivery_date);
+            tvDeliveryTimeSlot = itemView.findViewById(R.id.tv_delivery_timeslot);
             tvOrderItems = itemView.findViewById(R.id.tv_order_items);
             tvOrderTotal = itemView.findViewById(R.id.tv_order_total);
         }

@@ -33,7 +33,7 @@ public class OrderScreen extends BaseActivity {
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             switch (position) {
                 case 0:
-                    tab.setText("Shipping");
+                    tab.setText("Orders");
                     break;
                 case 1:
                     tab.setText("Completed");
