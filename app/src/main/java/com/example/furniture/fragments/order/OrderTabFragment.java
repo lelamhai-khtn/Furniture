@@ -20,7 +20,9 @@ import com.example.furniture.adapters.OrderAdapter;
 import com.example.furniture.api.ApiClient;
 import com.example.furniture.models.ActiveOrderModel;
 import com.example.furniture.models.ActiveOrdersResponse;
+import com.example.furniture.models.CancelOrderResponse;
 import com.example.furniture.models.OrderModel;
+import com.example.furniture.popups.PopupCancelOrder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -75,16 +77,45 @@ public class OrderTabFragment extends Fragment {
             intent.putExtra("createdAt", order.getCreatedAt());
             startActivity(intent);
         }, (order, position) -> {
-            // Handle cancel order
+            // Handle cancel order confirmation popup
             if (position >= 0 && position < orderList.size()) {
-                orderList.remove(position);
-                orderAdapter.notifyItemRemoved(position);
-                Toast.makeText(getContext(), "Cancelled order #ORD-" + order.getOrderId(), Toast.LENGTH_SHORT).show();
-                checkEmptyState();
+                PopupCancelOrder popup = new PopupCancelOrder(order.getOrderId(), () -> {
+                    ApiClient.getOrderApi().cancelOrder(order.getOrderId()).enqueue(new Callback<CancelOrderResponse>() {
+                        @Override
+                        public void onResponse(@NonNull Call<CancelOrderResponse> call, @NonNull Response<CancelOrderResponse> response) {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            if (response.isSuccessful() && response.body() != null) {
+                                CancelOrderResponse res = response.body();
+                                String msg = res.getMessage() != null ? res.getMessage() : "Hủy đơn hàng thành công";
+                                Toast.makeText(getContext(), msg, Toast.LENGTH_SHORT).show();
+                                orderList.remove(position);
+                                orderAdapter.notifyItemRemoved(position);
+                                checkEmptyState();
+                            } else {
+                                Toast.makeText(getContext(), "Hủy đơn hàng thất bại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                            }
+                        }
+
+                        @Override
+                        public void onFailure(@NonNull Call<CancelOrderResponse> call, @NonNull Throwable t) {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            Toast.makeText(getContext(), "Không thể kết nối đến máy chủ", Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                });
+                popup.show(getParentFragmentManager(), "PopupCancelOrder");
             }
         });
         rvOrders.setAdapter(orderAdapter);
+    }
 
+    @Override
+    public void onResume() {
+        super.onResume();
         loadOrders();
     }
 
