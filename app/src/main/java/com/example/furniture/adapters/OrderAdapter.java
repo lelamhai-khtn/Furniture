@@ -74,9 +74,8 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.OrderViewHol
                 }
             });
         } else {
-            holder.tvOrderStatus.setVisibility(View.VISIBLE);
+            holder.tvOrderStatus.setVisibility(View.GONE);
             holder.btnCancelOrder.setVisibility(View.GONE);
-            holder.tvOrderStatus.setText(order.getOrderStatus() != null ? order.getOrderStatus() : "");
         }
 
         holder.itemView.setOnClickListener(v -> {

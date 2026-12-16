@@ -4,8 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="2dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="3dp"
     app:cardUseCompatPadding="true">
 
     <LinearLayout
@@ -14,48 +14,52 @@
         android:orientation="vertical"
         android:padding="16dp">
 
+        <!-- Top Row: Order ID & Status / Cancel -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="8dp">
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:id="@+id/tv_order_id"
+                style="@style/Systems.Name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="#ORD-12345"
-                style="@style/Systems.Name" />
+                android:text="#ORD-16"
+                android:textColor="@color/black"
+                android:textStyle="bold"
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tv_order_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Shipping"
-                android:textSize="12sp"
-                android:fontFamily="@font/poppins_semi_bold"
-                android:textColor="@color/Primary100"
                 android:background="@drawable/bg_order_status"
+                android:fontFamily="@font/poppins_semi_bold"
                 android:paddingStart="12dp"
-                android:paddingEnd="12dp"
                 android:paddingTop="6dp"
-                android:paddingBottom="6dp" />
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="Đã giao"
+                android:textColor="@color/Primary100"
+                android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/btn_cancel_order"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Cancel Order"
-                android:textSize="12sp"
-                android:fontFamily="@font/poppins_semi_bold"
-                android:textColor="@color/Red"
                 android:background="@drawable/bg_cancel_order"
+                android:fontFamily="@font/poppins_semi_bold"
                 android:paddingStart="12dp"
-                android:paddingEnd="12dp"
                 android:paddingTop="6dp"
+                android:paddingEnd="12dp"
                 android:paddingBottom="6dp"
+                android:text="Cancel Order"
+                android:textColor="@color/Red"
+                android:textSize="12sp"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -63,44 +67,79 @@
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:background="@color/Neutral20"
-            android:layout_marginBottom="8dp" />
+            android:layout_marginBottom="12dp" />
 
-        <TextView
-            android:id="@+id/tv_order_date"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Order Date: 15/12/2026"
-            style="@style/Systems.Description"
-            android:layout_marginBottom="4dp" />
-
+        <!-- Products Summary -->
         <TextView
             android:id="@+id/tv_order_items"
+            style="@style/Typography.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Products: Living Room Sofa x2"
-            style="@style/Typography.Body"
+            android:layout_marginBottom="10dp"
+            android:text="Modern Queen Bed 1.8m x2, Nordic L-Shape Sofa x1"
             android:textColor="@color/BlackText"
-            android:layout_marginBottom="8dp" />
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
+        <!-- Expected Delivery Schedule -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_notification_icon"
+            android:padding="10dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="8dp"
+                android:src="@drawable/icon_watch_24"
+                app:tint="@color/Primary100"
+                android:contentDescription="Delivery Time" />
 
             <TextView
+                android:id="@+id/tv_order_date"
+                style="@style/Systems.Description"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Expected Delivery: 2026-12-30 (Buổi sáng)"
+                android:textColor="@color/Neutral90"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/Neutral20"
+            android:layout_marginBottom="10dp" />
+
+        <!-- Bottom Row: Total & Price -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/Systems.Description"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Total:"
-                style="@style/Systems.Description" />
+                android:text="Total Amount"
+                android:textColor="@color/Neutral70"
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/tv_order_total"
+                style="@style/Systems.PriceProduct"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="$1,299.00"
-                style="@style/Systems.PriceProduct" />
+                android:text="$1,297.00"
+                android:textColor="@color/Primary100"
+                android:textSize="16sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
     </LinearLayout>
