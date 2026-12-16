@@ -161,9 +161,40 @@ public class OrderTabFragment extends Fragment {
                 }
             });
         } else if ("Cancelled".equals(statusTab)) {
-            orderList.add(new OrderModel(950, "Cancelled", 210.00, "01/12/2026", "Relax Lounge Chair x1", "2026-12-03", "Buổi tối (18:00 – 21:00)"));
-            checkEmptyState();
-            orderAdapter.notifyDataSetChanged();
+            ApiClient.getOrderApi().getCancelledOrders().enqueue(new Callback<ActiveOrdersResponse>() {
+                @Override
+                public void onResponse(@NonNull Call<ActiveOrdersResponse> call, @NonNull Response<ActiveOrdersResponse> response) {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (response.isSuccessful() && response.body() != null) {
+                        ActiveOrdersResponse res = response.body();
+                        if (res.getOrders() != null) {
+                            for (ActiveOrderModel order : res.getOrders()) {
+                                if (order != null) {
+                                    orderList.add(order.toOrderModel());
+                                }
+                            }
+                        }
+                    }
+                    checkEmptyState();
+                    if (orderAdapter != null) {
+                        orderAdapter.notifyDataSetChanged();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<ActiveOrdersResponse> call, @NonNull Throwable t) {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    Toast.makeText(getContext(), "Không thể tải danh sách đơn hàng đã hủy", Toast.LENGTH_SHORT).show();
+                    checkEmptyState();
+                    if (orderAdapter != null) {
+                        orderAdapter.notifyDataSetChanged();
+                    }
+                }
+            });
         }
     }
 
