@@ -15,4 +15,7 @@ public interface OrderApi {
 
     @GET("api/orders/active")
     Call<ActiveOrdersResponse> getActiveOrders();
+
+    @GET("api/orders/delivered")
+    Call<ActiveOrdersResponse> getDeliveredOrders();
 }

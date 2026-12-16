@@ -118,7 +118,7 @@ public class OrderTabFragment extends Fragment {
                     if (!isAdded()) {
                         return;
                     }
-                    Toast.makeText(getContext(), "Không thể tải danh sách đơn hàng", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), "Không thể tải danh sách đơn hàng đang giao", Toast.LENGTH_SHORT).show();
                     checkEmptyState();
                     if (orderAdapter != null) {
                         orderAdapter.notifyDataSetChanged();
@@ -126,10 +126,40 @@ public class OrderTabFragment extends Fragment {
                 }
             });
         } else if ("Completed".equals(statusTab)) {
-            orderList.add(new OrderModel(982, "Completed", 3200.00, "10/12/2026", "Master Bed x1", "2026-12-12", "Buổi sáng (08:00 – 12:00)"));
-            orderList.add(new OrderModel(975, "Completed", 890.00, "05/12/2026", "Mini Wardrobe x1", "2026-12-07", "Buổi chiều (14:00 – 17:00)"));
-            checkEmptyState();
-            orderAdapter.notifyDataSetChanged();
+            ApiClient.getOrderApi().getDeliveredOrders().enqueue(new Callback<ActiveOrdersResponse>() {
+                @Override
+                public void onResponse(@NonNull Call<ActiveOrdersResponse> call, @NonNull Response<ActiveOrdersResponse> response) {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (response.isSuccessful() && response.body() != null) {
+                        ActiveOrdersResponse res = response.body();
+                        if (res.getOrders() != null) {
+                            for (ActiveOrderModel order : res.getOrders()) {
+                                if (order != null) {
+                                    orderList.add(order.toOrderModel());
+                                }
+                            }
+                        }
+                    }
+                    checkEmptyState();
+                    if (orderAdapter != null) {
+                        orderAdapter.notifyDataSetChanged();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<ActiveOrdersResponse> call, @NonNull Throwable t) {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    Toast.makeText(getContext(), "Không thể tải danh sách đơn hàng đã giao", Toast.LENGTH_SHORT).show();
+                    checkEmptyState();
+                    if (orderAdapter != null) {
+                        orderAdapter.notifyDataSetChanged();
+                    }
+                }
+            });
         } else if ("Cancelled".equals(statusTab)) {
             orderList.add(new OrderModel(950, "Cancelled", 210.00, "01/12/2026", "Relax Lounge Chair x1", "2026-12-03", "Buổi tối (18:00 – 21:00)"));
             checkEmptyState();
