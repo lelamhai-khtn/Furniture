@@ -4,6 +4,7 @@ import com.example.furniture.models.ActiveOrdersResponse;
 import com.example.furniture.models.CancelOrderResponse;
 import com.example.furniture.models.CreateOrderRequest;
 import com.example.furniture.models.CreateOrderResponse;
+import com.example.furniture.models.OrderDetailResponse;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -27,4 +28,7 @@ public interface OrderApi {
 
     @DELETE("api/orders/{id}")
     Call<CancelOrderResponse> cancelOrder(@Path("id") int orderId);
+
+    @GET("api/orders/{id}")
+    Call<OrderDetailResponse> getOrderDetail(@Path("id") int orderId);
 }

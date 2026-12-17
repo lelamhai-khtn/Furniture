@@ -60,7 +60,7 @@
         android:padding="20dp"
         app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
 
-        <!-- Shipper Info & Home Icon Row -->
+        <!-- Shipper Info & Payment Status Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -75,7 +75,7 @@
                 android:layout_marginEnd="12dp"
                 android:contentDescription="Shipper Avatar"
                 android:scaleType="centerCrop"
-                android:src="@drawable/icon_person_24" />
+                android:src="@drawable/logo" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -103,15 +103,21 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Home Icon Button on Top Right -->
-            <ImageButton
-                android:id="@+id/btn_home_icon"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:background="@drawable/bg_notification_icon"
-                android:contentDescription="Home"
-                android:src="@drawable/icon_home_24"
-                app:tint="@color/Primary100" />
+            <!-- Payment Status on Top Right -->
+            <TextView
+                android:id="@+id/tv_payment_status"
+                style="@style/Systems.Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_order_status"
+                android:fontFamily="@font/poppins_semi_bold"
+                android:paddingStart="12dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="6dp"
+                android:text="Chưa thanh toán"
+                android:textColor="@color/Primary100"
+                android:textSize="12sp" />
         </LinearLayout>
 
         <View
@@ -120,7 +126,7 @@
             android:background="@color/Neutral20"
             android:layout_marginBottom="16dp" />
 
-        <!-- Timeline / Order Steps (English) -->
+        <!-- Timeline / Order Steps -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -140,6 +146,7 @@
                     android:orientation="vertical">
 
                     <View
+                        android:id="@+id/view_dot_delivered"
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="6dp"
@@ -148,6 +155,7 @@
                         android:backgroundTint="@color/Neutral40" />
 
                     <View
+                        android:id="@+id/view_line_delivered"
                         android:layout_width="2dp"
                         android:layout_height="24dp"
                         android:background="@color/Neutral40" />
@@ -183,6 +191,7 @@
                     android:orientation="vertical">
 
                     <View
+                        android:id="@+id/view_dot_shipping"
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="6dp"
@@ -191,6 +200,7 @@
                         android:backgroundTint="@color/Neutral40" />
 
                     <View
+                        android:id="@+id/view_line_shipping"
                         android:layout_width="2dp"
                         android:layout_height="24dp"
                         android:background="@color/Neutral40" />
@@ -226,6 +236,7 @@
                     android:orientation="vertical">
 
                     <View
+                        android:id="@+id/view_dot_processing"
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="6dp"
@@ -234,6 +245,7 @@
                         android:backgroundTint="@color/Neutral40" />
 
                     <View
+                        android:id="@+id/view_line_processing"
                         android:layout_width="2dp"
                         android:layout_height="24dp"
                         android:background="@color/Neutral40" />
@@ -269,17 +281,19 @@
                     android:orientation="vertical">
 
                     <View
+                        android:id="@+id/view_dot_shop_confirmed"
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="6dp"
                         android:layout_marginBottom="6dp"
                         android:background="@drawable/circle_border"
-                        android:backgroundTint="@color/Primary100" />
+                        android:backgroundTint="@color/Neutral40" />
 
                     <View
+                        android:id="@+id/view_line_shop_confirmed"
                         android:layout_width="2dp"
                         android:layout_height="24dp"
-                        android:background="@color/Primary100" />
+                        android:background="@color/Neutral40" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -293,7 +307,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Shop Confirmed"
-                        android:textColor="@color/Primary100"
+                        android:textColor="@color/black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -312,11 +326,12 @@
                     android:orientation="vertical">
 
                     <View
+                        android:id="@+id/view_dot_pending_confirmation"
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:layout_marginTop="6dp"
                         android:background="@drawable/circle_border"
-                        android:backgroundTint="@color/Primary100" />
+                        android:backgroundTint="@color/Neutral40" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -330,7 +345,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Pending Confirmation"
-                        android:textColor="@color/Primary100"
+                        android:textColor="@color/black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </LinearLayout>
