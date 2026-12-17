@@ -46,7 +46,7 @@ public class DeliveryScheduleFragment extends Fragment {
         Button btnNext = view.findViewById(R.id.btn_next_delivery);
 
         String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Calendar.getInstance().getTime());
-        String defaultTimeSlot = "Buổi chiều (14:00 – 17:00)";
+        String defaultTimeSlot = "08:00 – 12:00";
 
         if (getActivity() instanceof CheckoutScreen) {
             CheckoutScreen activity = (CheckoutScreen) getActivity();

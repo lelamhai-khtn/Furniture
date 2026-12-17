@@ -71,7 +71,7 @@
         android:layout_alignParentBottom="true"
         android:layout_margin="16dp"
         android:background="@drawable/bg_green"
-        android:text="Next B"
+        android:text="Next"
         app:backgroundTint="@null" />
 
 </RelativeLayout>
