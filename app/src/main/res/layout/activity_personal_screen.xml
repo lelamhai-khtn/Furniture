@@ -98,6 +98,7 @@
                         style="@style/Systems.Input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:enabled="false"
                         android:inputType="textPersonName" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -119,6 +120,7 @@
                         style="@style/Systems.Input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:enabled="false"
                         android:inputType="phone" />
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -141,6 +143,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:contentDescription="Choose"
+                        android:enabled="false"
                         android:inputType="none"
                         app:simpleItems="@array/gender_options" />
                 </com.google.android.material.textfield.TextInputLayout>
@@ -163,6 +166,7 @@
                         style="@style/Systems.Input"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:enabled="false"
                         android:gravity="top|start"
                         android:inputType="textMultiLine"
                         android:maxLines="4"

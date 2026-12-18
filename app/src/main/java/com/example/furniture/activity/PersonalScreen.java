@@ -2,6 +2,7 @@ package com.example.furniture.activity;
 
 import android.net.Uri;
 import android.widget.AutoCompleteTextView;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -14,6 +15,8 @@ import com.bumptech.glide.Glide;
 import com.example.furniture.BaseActivity;
 import com.example.furniture.R;
 import com.example.furniture.api.ApiClient;
+import com.example.furniture.models.UpdateProfileRequest;
+import com.example.furniture.models.UpdateProfileResponse;
 import com.example.furniture.models.UserProfileResponse;
 import com.example.furniture.observer.IEventListener;
 import com.example.furniture.observer.ManageEvent;
@@ -30,6 +33,8 @@ public class PersonalScreen extends BaseActivity implements IEventListener {
     private EditText etPhone;
     private AutoCompleteTextView tvGender;
     private EditText etAddress;
+    private Button btnSignUp;
+    private boolean isEditing = false;
 
     @Override
     protected int getLayoutResourceId() {
@@ -44,6 +49,7 @@ public class PersonalScreen extends BaseActivity implements IEventListener {
         etPhone = findViewById(R.id.etPhone);
         tvGender = findViewById(R.id.tvGender);
         etAddress = findViewById(R.id.etAddress);
+        btnSignUp = findViewById(R.id.btnSignUp);
 
         ManageEvent.getInstance().addListener(this);
         getSupportFragmentManager().setFragmentResultListener(
@@ -79,6 +85,64 @@ public class PersonalScreen extends BaseActivity implements IEventListener {
                 return true;
             });
         }
+
+        btnSignUp.setOnClickListener(v -> {
+            if (!isEditing) {
+                isEditing = true;
+                btnSignUp.setText("Save");
+                etFullName.setEnabled(true);
+                etPhone.setEnabled(true);
+                tvGender.setEnabled(true);
+                etAddress.setEnabled(true);
+                etFullName.requestFocus();
+            } else {
+                String fullName = etFullName.getText().toString().trim();
+                String phone = etPhone.getText().toString().trim();
+                String gender = tvGender.getText().toString().trim();
+                String address = etAddress.getText().toString().trim();
+
+                UpdateProfileRequest request = new UpdateProfileRequest(fullName, phone, gender, address);
+                btnSignUp.setEnabled(false);
+                Toast.makeText(PersonalScreen.this, "Đang cập nhật...", Toast.LENGTH_SHORT).show();
+
+                ApiClient.getUserApi().updateProfile(request).enqueue(new Callback<UpdateProfileResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<UpdateProfileResponse> call, @NonNull Response<UpdateProfileResponse> response) {
+                        if (isFinishing()) {
+                            return;
+                        }
+                        btnSignUp.setEnabled(true);
+                        if (response.isSuccessful() && response.body() != null) {
+                            UpdateProfileResponse res = response.body();
+                            String message = res.getMessage() != null ? res.getMessage() : "Cập nhật thông tin thành công";
+                            Toast.makeText(PersonalScreen.this, message, Toast.LENGTH_SHORT).show();
+
+                            isEditing = false;
+                            btnSignUp.setText("Edit");
+                            etFullName.setEnabled(false);
+                            etPhone.setEnabled(false);
+                            tvGender.setEnabled(false);
+                            etAddress.setEnabled(false);
+
+                            loadUserProfile();
+                        } else if (response.code() == 401) {
+                            Toast.makeText(PersonalScreen.this, "Vui lòng đăng nhập lại", Toast.LENGTH_SHORT).show();
+                        } else {
+                            Toast.makeText(PersonalScreen.this, "Cập nhật thất bại (" + response.code() + ")", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<UpdateProfileResponse> call, @NonNull Throwable t) {
+                        if (isFinishing()) {
+                            return;
+                        }
+                        btnSignUp.setEnabled(true);
+                        Toast.makeText(PersonalScreen.this, "Không thể kết nối đến máy chủ", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            }
+        });
     }
 
     @Override
