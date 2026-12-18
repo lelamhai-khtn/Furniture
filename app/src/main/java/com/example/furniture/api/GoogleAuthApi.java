@@ -3,6 +3,8 @@ package com.example.furniture.api;
 import com.example.furniture.models.AuthResponse;
 import com.example.furniture.models.ForgotPasswordRequest;
 import com.example.furniture.models.ForgotPasswordResponse;
+import com.example.furniture.models.LogoutRequest;
+import com.example.furniture.models.LogoutResponse;
 import com.example.furniture.models.ResetPasswordRequest;
 import com.example.furniture.models.ResetPasswordResponse;
 import com.example.furniture.models.VerifyOtpRequest;
@@ -37,6 +39,10 @@ public interface GoogleAuthApi {
     @Headers("Content-Type: application/json")
     @POST(ApiClient.AUTH_RESET_PASSWORD_ENDPOINT)
     Call<ResetPasswordResponse> resetPassword(@Body ResetPasswordRequest request);
+
+    @Headers("Content-Type: application/json")
+    @POST("api/auth/logout")
+    Call<LogoutResponse> logout(@Body LogoutRequest request);
 
     class GoogleLoginRequest {
         private final String idToken;

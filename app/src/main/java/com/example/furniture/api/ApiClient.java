@@ -19,6 +19,7 @@ public final class ApiClient {
     public static final String AUTH_FORGOT_PASSWORD_ENDPOINT = "api/Auth/forgot-password";
     public static final String AUTH_VERIFY_OTP_ENDPOINT = "api/Auth/verify-otp";
     public static final String AUTH_RESET_PASSWORD_ENDPOINT = "api/Auth/reset-password";
+    public static final String AUTH_LOGOUT_ENDPOINT = "api/auth/logout";
     public static final String CATEGORIES_ENDPOINT = "api/Categories";
     public static final String PRODUCTS_ENDPOINT = "api/Products";
     public static final String PRODUCTS_TOP_DISCOUNTS_ENDPOINT = "api/Products/top-discounts";
@@ -76,6 +77,9 @@ public final class ApiClient {
     }
 
     private static boolean isAuthEndpoint(String path) {
+        if (path != null && (path.endsWith("logout") || path.endsWith("Logout"))) {
+            return false;
+        }
         return path.endsWith(AUTH_LOGIN_ENDPOINT) ||
                 path.endsWith(AUTH_GOOGLE_ENDPOINT) ||
                 path.endsWith(AUTH_REGISTER_ENDPOINT) ||

@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -20,8 +21,13 @@ import com.example.furniture.activity.LocationScreen;
 import com.example.furniture.activity.NotificationScreen;
 import com.example.furniture.activity.OrderScreen;
 import com.example.furniture.activity.PersonalScreen;
+import com.example.furniture.activity.SignInScreen;
 import com.example.furniture.api.ApiClient;
+import com.example.furniture.dialogs.DialogLoading;
+import com.example.furniture.models.LogoutRequest;
+import com.example.furniture.models.LogoutResponse;
 import com.example.furniture.models.UserProfileResponse;
+import com.example.furniture.utils.AuthSessionStore;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -59,6 +65,7 @@ public class ProfileFragment extends Fragment {
         LinearLayout layoutFavorite = view.findViewById(R.id.layout_favorite);
         LinearLayout layoutNotifications = view.findViewById(R.id.layout_notifications);
         LinearLayout layoutStoreLocation = view.findViewById(R.id.layout_store_location);
+        Button btnSignOut = view.findViewById(R.id.btnSignUp);
 
         if (layoutOrders != null) {
             layoutOrders.setOnClickListener(v -> {
@@ -94,6 +101,53 @@ public class ProfileFragment extends Fragment {
                 startActivity(intent);
             });
         }
+
+        if (btnSignOut != null) {
+            btnSignOut.setOnClickListener(v -> signOut());
+        }
+    }
+
+    private void signOut() {
+        AuthSessionStore sessionStore = new AuthSessionStore(requireContext());
+        String token = null;
+        if (sessionStore.get() != null) {
+            token = sessionStore.get().getAccessToken();
+        }
+
+        DialogLoading loadingDialog = new DialogLoading(requireContext());
+        loadingDialog.showLoading("Đang đăng xuất...");
+
+        ApiClient.getAuthApi().logout(new LogoutRequest(token)).enqueue(new Callback<LogoutResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<LogoutResponse> call, @NonNull Response<LogoutResponse> response) {
+                if (!isAdded()) {
+                    return;
+                }
+                loadingDialog.dismiss();
+                sessionStore.clear();
+                navigateToLogin();
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<LogoutResponse> call, @NonNull Throwable t) {
+                if (!isAdded()) {
+                    return;
+                }
+                loadingDialog.dismiss();
+                sessionStore.clear();
+                navigateToLogin();
+            }
+        });
+    }
+
+    private void navigateToLogin() {
+        if (getActivity() == null) {
+            return;
+        }
+        Intent intent = new Intent(getActivity(), SignInScreen.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        getActivity().finish();
     }
 
     private void loadUserProfile(View view) {
